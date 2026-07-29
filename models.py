@@ -83,6 +83,10 @@ class Designer:
     id:int=0
     name:str=""
     family:str=""
+    def __init__ (self,id,name,family):
+        self.id=id
+        self.name=name
+        self.family=family
 class Source:
     """
     Represents the origin or reference source of a document or item.
@@ -135,6 +139,14 @@ class Book:
     authors:list[Author]=[]
     genres:list[Genre]=[]
     donors:list[Donor]=[]
+    def __init__ (self,id,title,year_of_publication,price,print_turn,circulation,isbn):
+        self.id=id
+        self.title=title
+        self.year_of_publication=year_of_publication
+        self.price=price
+        self.print_turn=print_turn
+        self.circulation=circulation
+        self.isbn=isbn
 class Rent:
     """
     Represents a rental transaction record in the library system.
@@ -311,13 +323,27 @@ class Library:
         s=f"update publishers set name=('{publisher.name}'),family=('{publisher.address}'),phone_number=('{publisher.phone_number}'),email=('{publisher.email}' where id=('{publisher.id}')"
         cr.execute(s)
         cn.commit()
-    
-l1=Library()
-authors=l1.get_all_authors()
-for author in authors:
-    print(author.id,author.name,author.family)
-l1=Library()
-publishers=l1.get_all_publishers()
-for publisher in publishers:
-    print(publisher.id,publisher.name,publisher.address,publisher.phone_number,publisher.email)
-l1.delete_author(12)
+    def get_all_books(self):
+        """
+        retrieve all books from the database.
+
+        returns:
+        list[books]:a list containing all books stored in the database.
+        """
+        cn=sqlite3.connect("library.db")
+        cr=cn.cursor()
+        s="select * from books"
+        result=list(cr.execute(s))
+        books=[]
+        publishers=self.get_all_publishers()
+        designers=self.get_all_designers()
+        for book in result:
+            b=Book(book[0],book[1],book[2],book[3],book[4],book[5],book[6])
+            for publisher in publishers:
+                if publisher.id==book[7]:
+                     b.publisher=publisher
+            for designer in designers:
+                 if designer.id==book[8]:
+                     b.designer=designer
+            books.append(b)
+        return books
